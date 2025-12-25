@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: linear-gradient(to bottom,#0b0b12,#1a1a25);
+  color: white;
+  overflow-x: hidden;
+}
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 70px 20px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+}
+.page.active { display: flex; }
+button {
+  background: linear-gradient(135deg,#ff8da7,#ff6f91);
+  border: none;
+  padding: 14px 28px;
+  color: white;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 25px;
+}
+input {
+  padding: 12px;
+  border-radius: 20px;
+  border: none;
+  text-align: center;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:18px;
+  margin-top:30px;
+}
+.card {
+  background: rgba(255,255,255,0.15);
+  padding:22px;
+  border-radius:18px;
+  cursor:pointer;
+}
+.card:hover {
+  background: rgba(255,255,255,0.25);
+}
+.hearts {
+  display:flex;
+  gap:18px;
+  justify-content:center;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+.hearts .heart-item {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:110px;
+  height:110px;
+  border-radius:14px;
+  background: rgba(255,255,255,0.06);
+  font-size:34px;
+  transition: all .24s ease;
+  padding:10px;
+  cursor:pointer;
+  text-align:center;
+  line-height:1.4;
+}
+.hearts .heart-item.revealed {
+  font-size:16px;
+  width:auto;
+  max-width:760px;
+  height:auto;
+  padding:14px;
+  background: rgba(255,255,255,0.08);
+  text-align:left;
+}
+@media (max-width:480px){
+  .hearts .heart-item{ width:90px; height:90px; font-size:28px }
+  .hearts .heart-item.revealed{ width:200px }
+}
+.letter {
+  max-width:900px;
+  width:100%;
+  box-sizing:border-box;
+  margin:auto;
+  background: rgba(0,0,0,0.35);
+  padding:35px;
+  border-radius:20px;
+  text-align:left;
+  line-height:1.9;
+  white-space: pre-wrap;
+  overflow-wrap:break-word;
+  word-break:break-word;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+.popup {
+  position: fixed;
+  inset:0;
+  background: rgba(0,0,0,0.8);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.popup-content {
+  background: rgba(255,192,203,0.15);
+  padding:30px;
+  border-radius:20px;
+  max-width:500px;
+  text-align:center;
+}
+.rtl { direction: rtl; }
+[dir="rtl"] .page, .rtl .page { text-align: right; align-items: center; }
+[dir="rtl"] .letter, .rtl .letter { text-align: right; font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif; }
+.rtl .hearts .heart-item.revealed { text-align: right }
+.lang-btn {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 1000;
+  min-width:140px;
+  padding:8px 12px;
+  text-align:center;
+  border-radius:999px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(6px);
+  transition: transform .14s ease, background .14s ease;
+  cursor: pointer;
+}
+.lang-btn:active{ transform: scale(.98); }
+[dir="rtl"] .lang-btn, .rtl .lang-btn { right: 15px; left: auto; }
+.snowflake {
+  position: fixed;
+  color:#fff7f0;
+  pointer-events:none;
+  user-select:none;
+  z-index:1;
+  font-size:12px;
+  opacity:0.7;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.invalid {
+  animation: shake .32s ease;
+  box-shadow: 0 6px 16px rgba(255,0,0,0.12);
+}
+@keyframes shake {
+  10% { transform: translateX(-6px); }
+  30% { transform: translateX(6px); }
+  50% { transform: translateX(-4px); }
+  70% { transform: translateX(4px); }
+  90% { transform: translateX(-2px); }
+}
+@keyframes fall {
+  0% { transform: translateY(0px) translateX(0px);}
+  50% { transform: translateY(50vh) translateX(var(--drift));}
+  100% { transform: translateY(110vh) translateX(calc(var(--drift) * -1));}
+}
+</style>
+</head>
+<body>
+
+<button class="lang-btn" onclick="toggleLang()">🌍 English / عربي</button>
+
+<div class="page active" id="p0">
+<h1 data-key="privateTitle"></h1>
+<p data-key="privateText"></p>
+<input id="pw" type="password" placeholder="Password">
+<br>
+<button type="button" onclick="checkPassword()" data-key="unlockBtn"></button>
+</div>
+
+<div class="page" id="p1">
+<h1 data-key="welcomeTitle"></h1>
+<p data-key="welcomeText"></p>
+<button onclick="goPage(2)">Start ❤️</button>
+</div>
+
+<div class="page" id="p2">
+<h2 data-key="timelineTitle"></h2>
+<div class="cards">
+  <div class="card" onclick="showPopup(txt.moment)" data-key="momentTitle"></div>
+  <div class="card" onclick="showPopup(txt.nights)" data-key="nightsTitle"></div>
+  <div class="card" onclick="showPopup(txt.home)" data-key="homeTitle"></div>
+  <div class="card" onclick="showPopup(txt.christmas)" data-key="christmasTitle"></div>
+</div>
+<button onclick="goPage(3)">Next →</button>
+</div>
+
+<div class="page" id="p3">
+<h2 data-key="loveTitle"></h2>
+  <div class="hearts">
+    <span class="heart-item" onclick="reveal(this,txt.smile)">❤️</span>
+    <span class="heart-item" onclick="reveal(this,txt.laugh)">❤️</span>
+    <span class="heart-item" onclick="reveal(this,txt.heart)">❤️</span>
+    <span class="heart-item" onclick="reveal(this,txt.safe)">❤️</span>
+    <span class="heart-item" onclick="reveal(this,txt.everything)">❤️</span>
+    <span class="heart-item" onclick="reveal(this,txt.loveExtra)">❤️</span>
+  </div>
+ 
+<button onclick="goPage(4)">Next →</button>
+</div>
+
+<div class="page" id="p4">
+<h2 data-key="letterTitle"></h2>
+<div class="letter" id="loveLetter"></div>
+<button onclick="goPage(5)">For Mom ❤️</button>
+</div>
+
+<div class="page" id="p5">
+<h2 data-key="momTitle"></h2>
+<div class="letter" id="momLetter"></div>
+</div>
+
+<div class="popup" id="popup" onclick="closePopup()">
+<div class="popup-content" id="popupText"></div>
+</div>
+
+<script>
+let currentLang="en";
+let txt;
+
+const content = {
+  en: {
+    privateTitle:"🎄 Private Christmas Gift 🎄",
+    privateText:"Enter the password to continue 💕",
+    unlockBtn:"Unlock 💝",
+    pwPlaceholder: "Password",
+    welcomeTitle:"Merry Christmas My Love 🎄",
+    welcomeText:"I made this just for you.",
+    timelineTitle:"Our Little Timeline",
+    momentTitle:"The moment you stole my heart",
+    nightsTitle:"Late night",
+    homeTitle:"You became my home",
+    christmasTitle:"First Christmas",
+    moment:"That moment when I realized that I am finally experiencing what true and genuine love feels like.",
+    nights:"Every late night with you has been the greatest moments of my life. Waiting for you to wake up every night has been one of my favorite parts of my day.",
+    home:"You became my home and my world. Thank you for providing me a safe and cozy place to be in.",
+    christmas:"It's officially our first Christmas together and I am so glad that I am spending it with the girl of my dreams.",
+    loveTitle:"Things I Love About You",
+    smile:"Your smile",
+    laugh:"Your laugh",
+    heart:"Your heart",
+    safe:"How safe you make me feel",
+    everything:"Everything about you",
+    loveExtra:"Obviously this is not just it. If I list everything that I love about you here, you would be reading all day and it still wouldn’t fit.",
+    letterTitle:"My Love Letter to You",
+    loveLetter:`My love,
+
+This Christmas feels different because it’s ours.
+You have changed my life in ways I never expected.
+
+I don’t know what the future holds,
+but I know I want it with you.
+
+I am so grateful to be a part of your life this year.
+Every day we spent together has been filled with joy and beautiful moments.
+I am also thankful for your mom, for accepting me and supporting us in our relationship and in what we want to build together as a couple.
+
+It has been 53 days since we started our journey together,
+and these days have been the happiest of my life,
+even with the ups and downs.
+I want to apologize for every small mistake I made,
+and thank you for your patience and forgiveness.
+I know I am not perfect, and I make many mistakes,
+but there is one mistake I will never make—losing you.
+I don’t know how I would continue my life without you.
+
+You are the most amazing person to ever come into my life,
+and I thank God every day for answering my prayers and sending you my way.
+You have saved me on days I thought I couldn’t go on.
+There will be hard days ahead,
+but I know that as long as I am with you,
+we can get through anything.
+
+I love you,
+and I knew from the moment the child inside me felt safe with you,
+that you are the one I want to spend the rest of my life with.
+I never imagined I could feel this safe and comfortable with someone else.
+Thank you for everything, my love :)
+I cannot wait for the day we are together,
+to spend every moment of every day side by side.
+
+I just want to say
+that the best decision I made this year
+was giving you my heart and loving you with all of my soul.
+I cannot wait to spend my life with you, day by day.
+Merry Christmas,
+and I love you so much, my love.
+You are the greatest gift I could ever ask for.`,
+    momTitle:"For Mom",
+    momLetter:`Dear Mom of Rose,
+
+Hello! How are you? I hope you are having a wonderful day
+and that Rose is not giving you too much trouble.
+
+I just wanted to wish you a Merry Christmas and a Happy New Year!
+I also want to express my deep gratitude for taking care of Rose
+and making sure she grows up happy and safe.
+She has been wonderful and amazing, and as they say, a daughter always reflects her mother.
+I know how hard being a mom is,
+and I truly admire all the effort and sacrifices you made to be where you are today.
+
+Thank you for providing a proper home and a good life for your daughters.
+This is a great achievement, one not every mother can accomplish.
+I know God is proud of you and all your accomplishments, big or small.
+
+I also want to thank you for allowing me to be a part of your daughter’s life.
+She is the most amazing person to ever come into my life.
+You trusted her feelings with me, and I promise to always protect them
+and to keep her happy, supported, and safe at all times.
+I love her very much, and I will never do anything to hurt her.
+
+I have a small request, Mom:
+May Rose and I spend the rest of Christmas together?
+It’s our first Christmas, and I want it to be very special for both of us.
+All we’ll do is watch a few shows or movies, or play some games.
+But the most important thing is to have your blessing
+so we can enjoy this special day and create beautiful memories together.
+
+Once again, Merry Christmas and Happy New Year.
+Thank you for everything. We love you very much!`
+  },
+  ar: {
+    privateTitle:"هدية عيد الميلاد الخاصة 🎄",
+    privateText:"اكتبي كلمة السر لتتابعي 💕",
+    unlockBtn:"افتحي 💝",
+    pwPlaceholder: "كلمة السر",
+    welcomeTitle:"عيد ميلاد سعيد يا حبيبتي 🎄",
+    welcomeText:"عملت هالشغلة مخصوص إلك.",
+    timelineTitle:"ذكرياتنا الصغيرة",
+    momentTitle:"اللحظة اللي سرقت قلبي",
+    nightsTitle:"سهراتنا",
+    homeTitle:"صرتِ بيتي",
+    christmasTitle:"أول عيد ميلاد إلنا",
+    moment:"اللحظة اللي حسّيت فيها بحب حقيقي وصادق، لأول مرة.",
+    nights:"كل السهرات معك كانت من أحلى لحظات حياتي. انتظارك تصحي كان دايمًا جزء مميّز من يومي.",
+    home:"صرتِ بيتي ودنيتي. شكرًا لأنك عطيتيني مكان آمن ودافئ.",
+    christmas:"هذا أول عيد ميلاد لنا معًا، وأنا سعيد جدًا أن أقضيه مع بنت أحلامي.",
+    loveTitle:"الأشياء اللي بحبها فيك",
+    smile:"ابتسامتك",
+    laugh:"ضحكتك",
+    heart:"قلبك",
+    safe:"قديش بتحسسني بالأمان",
+    everything:"كل شيء فيك",
+    loveExtra:"طبعًا هذا ليس كل شيء — لو أعددت كل الأشياء اللي بحبها فيك، قد أقرأ طوال اليوم وما يكفي الكلام.",
+    letterTitle:"رسالتي إليك",
+    loveLetter:`حبيبتي،
+
+هذا العيد الميلادي يشعرني بأنه مختلف، لأنه عيدنا نحن.
+لقد غيرت حياتي بطرق لم أتوقعها أبداً.
+
+لا أعلم ما يخبئه المستقبل،
+لكن أعلم أنني أريده معك.
+
+أنا ممتن جدًا لأنني جزء من حياتك هذا العام.
+كل يوم قضيناه معًا كان مليئًا بالسعادة واللحظات الجميلة.
+وأنا ممتن أيضًا لوالدتك على قبولها ودعمها لنا في علاقتنا وما نريد بناءه معًا كزوجين.
+
+لقد مرّت 53 يومًا منذ أن بدأنا رحلتنا معًا،
+وكانت هذه الأيام أسعد لحظات حياتي،
+حتى مع كل الصعود والهبوط.
+أود أن أعتذر عن كل الأخطاء الصغيرة التي ارتكبتها،
+وأشكرك على صبرك الدائم وتسامحك المستمر.
+أعلم أنني لست كاملاً وأرتكب الكثير من الأخطاء،
+لكن هناك خطأ واحد لن أرتكبه أبدًا — وهو خسارتك.
+لا أعرف كيف كنت سأكمل حياتي بدونك.
+
+أنتِ أعظم شخص دخل حياتي،
+وأشكر الله كل يوم لأنه استجاب لدعائي وأرسل لك طريقي.
+لقد أنقذتيني في الأيام التي شعرت فيها أنني لن أستطيع الاستمرار.
+ستأتي أيام صعبة لاحقًا،
+لكنني أعلم أنه طالما أنا معك،
+سنستطيع تجاوز أي شيء.
+
+أحبك،
+وعرفت منذ اللحظة التي شعر فيها الطفل بداخلي بالأمان معك،
+أنك الشخص الذي أريد قضاء بقية حياتي معه.
+لم أتخيل أبدًا أن أشعر بهذا الأمان والراحة مع شخص آخر.
+شكرًا على كل شيء، حبيبتي :)
+لا أستطيع الانتظار للحظة التي نكون فيها معًا،
+لنقضي كل يوم معًا.
+
+أود فقط أن أقول
+إن أفضل قرار اتخذته هذا العام
+كان أن أعطيك قلبي وأحبك بكل روحي.
+لا أستطيع الانتظار لقضاء حياتنا معًا، يومًا بعد يوم.
+عيد ميلاد مجيد،
+وأحبك كثيرًا، حبيبتي.
+أنتِ أعظم هدية كنت أتمناها في حياتي.`,
+    momTitle:"لأم روز",
+    momLetter:`عزيزتي أم روز،
+
+مرحبًا أمي! كيف حالك؟ أتمنى أن يكون يومك رائعًا
+وأن روز لا تسبب لك الكثير من المتاعب.
+
+أردت فقط أن أتمنى لك عيد ميلاد مجيد وسنة جديدة سعيدة!
+كما أود أن أعبر عن امتناني العميق لرعايتك لروز
+وللتأكد من أنها تكبر في بيئة سعيدة وآمنة.
+لقد كانت رائعة ومذهلة، وكما يقولون دائمًا، الابنة تعكس أمها.
+أعلم كم هو صعب أن تكوني أمًا،
+وأقدّر كل الجهود والتضحيات التي بذلتِها لتكوني حيث أنت اليوم.
+
+شكرًا لتوفير منزل وحياة جيدة لبناتك.
+هذا إنجاز عظيم، ليس كل الأمهات قادرات على تحقيقه.
+وأعلم أن الله فخور بك وبكل إنجازاتك، كبيرة كانت أم صغيرة.
+
+كما أود أن أشكرك على السماح لي بأن أكون جزءًا من حياة ابنتك.
+لقد كانت أعظم شخص دخل حياتي على الإطلاق.
+لقد وثقتِ بمشاعرها تجاهي، وأعدك بأن أحافظ عليها دائمًا،
+وأن أحافظ على سعادتها وأدعمها وأبقيها آمنة في كل وقت.
+أحبها كثيرًا، ولن أفعل أي شيء يضرها.
+
+لدي طلب صغير منك، أمي:
+هل يمكنني وقضاء عيد الميلاد مع روز؟
+إنه أول عيد ميلاد لنا معًا، وأريد أن يكون يومًا مميزًا جدًا لكلينا.
+كل ما سنفعله هو مشاهدة بعض الأفلام أو البرامج، أو لعب بعض الألعاب.
+لكن الأهم هو الحصول على إذنك لقضاء هذا اليوم المميز وخلق ذكريات جميلة معًا.
+
+مرة أخرى، عيد ميلاد مجيد وسنة جديدة سعيدة.
+شكرًا لكل شيء. نحن نحبك جدًا!`
+  }
+};
+
+txt = content[currentLang];
+document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+function updateTexts() {
+  document.querySelectorAll("[data-key]").forEach(el => {
+    const key = el.dataset.key;
+    const val = txt && txt[key];
+    if (val !== undefined) {
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = val;
+      else el.innerText = val;
+    }
+  });
+  const pw = document.getElementById("pw");
+  if (pw) pw.placeholder = (txt && txt.pwPlaceholder) || pw.placeholder;
+  const love = document.getElementById("loveLetter");
+  if (love) love.innerText = (txt && txt.loveLetter) || love.innerText;
+  const mom = document.getElementById("momLetter");
+  if (mom) mom.innerText = (txt && txt.momLetter) || mom.innerText;
+}
+
+function toggleLang() {
+  currentLang = currentLang==="en"?"ar":"en";
+  txt = content[currentLang];
+  document.documentElement.lang = currentLang === 'ar' ? 'ar' : 'en';
+  document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  if (currentLang === 'ar') document.body.classList.add('rtl'); else document.body.classList.remove('rtl');
+  updateTexts();
+}
+
+function checkPassword() {
+  const pw = document.getElementById("pw");
+  const val = pw.value ? pw.value.trim() : '';
+  if(val.toLowerCase() === 'daddy'.toLowerCase()){
+    goPage(1);
+  } else {
+    pw.classList.add('invalid');
+    setTimeout(()=> pw.classList.remove('invalid'), 400);
+    alert('Wrong password 💔');
+  }
+}
+
+function goPage(n) {
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('p'+n);
+  if(target) target.classList.add('active');
+}
+
+function showPopup(msg){
+  document.getElementById("popupText").innerText = msg;
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup(){document.getElementById("popup").style.display="none"}
+
+function reveal(el,msg){
+  if(el && msg && !el.classList.contains('revealed')){
+    el.classList.add('revealed');
+    el.innerText = msg;
+  }
+}
+
+updateTexts();
+
+/* ===== Snow Effect ===== */
+const snowCount = 70;
+for(let i=0;i<snowCount;i++){
+  const snow = document.createElement("div");
+  snow.className="snowflake";
+  snow.innerText="❄";
+  snow.style.top = Math.random()*-100+"vh";
+  snow.style.left = Math.random()*100+"vw";
+  let size = Math.random()*14+8; snow.style.fontSize=size+"px";
+  snow.style.opacity=Math.random()*0.6+0.3;
+  let drift=Math.random()*40-20; snow.style.setProperty("--drift", drift+"px");
+  let duration=Math.random()*20+10; snow.style.animationDuration = duration+"s";
+  document.body.appendChild(snow);
+}
+</script>
+
+</body>
+</html>
